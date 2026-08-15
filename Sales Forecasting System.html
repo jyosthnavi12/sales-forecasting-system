@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Forecasting System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-5px);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-size: 1.8rem;
+            background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #a0aec0;
+            margin-bottom: 0.5rem;
+        }
+
+        p.note {
+            text-align: center;
+            font-size: 0.8rem;
+            color: #f6ad55;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #cbd5e0;
+        }
+
+        input[type="number"], input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s ease, background 0.3s ease;
+        }
+        
+        select option {
+            background: #203a43;
+            color: #fff;
+        }
+
+        input:focus, select:focus {
+            border-color: #00d2ff;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #00d2ff 0%, #3a7bd5 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: opacity 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 4px 15px rgba(0, 210, 255, 0.3);
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: left;
+            display: none;
+            animation: fadeIn 0.5s ease;
+            background: rgba(52, 152, 219, 0.15);
+            border: 1px solid rgba(52, 152, 219, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            color: #00d2ff;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            margin-top: 1rem;
+        }
+
+        .metric-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            margin-top: 4px;
+        }
+
+        .breakdown {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #cbd5e0;
+        }
+
+        .breakdown h4 {
+            margin-bottom: 0.5rem;
+            color: #00d2ff;
+        }
+
+        .breakdown ul {
+            list-style-type: none;
+        }
+
+        .breakdown li {
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            line-height: 1.4;
+        }
+
+        .model-eval {
+            font-size: 0.75rem;
+            color: #8fa3b8;
+            text-align: center;
+            margin-top: 1rem;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>AI Sales Forecaster</h2>
+        <p class="subtitle">Time Series Analysis (ARIMA Simulation)</p>
+        <p class="note">Predict future business demand & inventory requirements</p>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Product ID</label>
+                <input type="text" id="product_id" placeholder="e.g. PRD-909">
+            </div>
+            <div class="form-group">
+                <label>Avg. Daily Sales (Historical)</label>
+                <input type="number" id="baseline" placeholder="e.g. 50" min="1">
+            </div>
+            <div class="form-group">
+                <label>Base Unit Price (₹)</label>
+                <input type="number" id="price" placeholder="e.g. 500" min="1">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Forecast Horizon</label>
+                <select id="horizon">
+                    <option value="7">Next 7 Days (Weekly)</option>
+                    <option value="30">Next 30 Days (Monthly)</option>
+                    <option value="90">Next 90 Days (Quarterly)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Seasonality Cycle</label>
+                <select id="seasonality">
+                    <option value="Normal">Normal Season</option>
+                    <option value="Peak">Peak / High Demand Season</option>
+                    <option value="Off">Off-Peak / Low Demand Season</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>Active Promotion/Discount?</label>
+                <select id="promo">
+                    <option value="No">No active promos</option>
+                    <option value="Yes">Yes (-20% Discount Sale)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Upcoming Holiday Event?</label>
+                <select id="holiday">
+                    <option value="No">No holidays</option>
+                    <option value="Yes">Yes (Major Festival/Holiday)</option>
+                </select>
+            </div>
+        </div>
+
+        <button onclick="generateForecast()">Run Forecast Model</button>
+
+        <div id="resultCard" class="result-card">
+            <div id="statusText" class="status"></div>
+            
+            <div class="metrics-grid">
+                <div class="metric-box">
+                    <div id="forecastUnits" class="metric-value">0</div>
+                    <div class="metric-label">Total Projected Units</div>
+                </div>
+                <div class="metric-box">
+                    <div id="forecastRevenue" class="metric-value">₹0</div>
+                    <div class="metric-label">Est. Revenue Generation</div>
+                </div>
+            </div>
+
+            <div id="breakdownSection" class="breakdown"></div>
+            
+            <div id="modelEval" class="model-eval"></div>
+        </div>
+    </div>
+
+    <script>
+        function generateForecast() {
+            // 1. Fetch Inputs
+            const productId = document.getElementById('product_id').value.trim() || 'Product';
+            const baseline = parseFloat(document.getElementById('baseline').value);
+            const basePrice = parseFloat(document.getElementById('price').value);
+            const horizon = parseInt(document.getElementById('horizon').value);
+            const seasonality = document.getElementById('seasonality').value;
+            const promo = document.getElementById('promo').value;
+            const holiday = document.getElementById('holiday').value;
+
+            if (isNaN(baseline) || isNaN(basePrice)) {
+                alert("Please enter valid numbers for Historical Sales and Unit Price.");
+                return;
+            }
+
+            let checks = [];
+            
+            // 2. Multiplicative Time Series Feature Engineering
+            // Using multiplication ensures compounded effects (e.g., Holiday during Peak season)
+            let seasonalityFactor = 1.0;
+            let promoFactor = 1.0;
+            let holidayFactor = 1.0;
+            let effectivePrice = basePrice;
+
+            // Seasonality Component
+            if (seasonality === 'Peak') {
+                seasonalityFactor = 1.30; // +30% volume
+                checks.push("📈 <strong>Seasonality:</strong> Peak season detected (1.3x volume multiplier).");
+            } else if (seasonality === 'Off') {
+                seasonalityFactor = 0.80; // -20% volume
+                checks.push("📉 <strong>Seasonality:</strong> Off-peak season detected (0.8x volume multiplier).");
+            } else {
+                checks.push("📊 <strong>Seasonality:</strong> Normal season (1.0x baseline trend).");
+            }
+
+            // Exogenous Variables (External Regressors)
+            if (promo === 'Yes') {
+                promoFactor = 1.25; // +25% volume due to sale
+                effectivePrice = basePrice * 0.80; // Correctly apply 20% price reduction for revenue calculation
+                checks.push(`🚀 <strong>Promotion Impact:</strong> 20% discount applied. Effective unit price reduced to ₹${effectivePrice.toLocaleString('en-IN')}, driving a 1.25x demand spike.`);
+            } else {
+                checks.push(`💰 <strong>Pricing:</strong> Standard unit price maintained at ₹${effectivePrice.toLocaleString('en-IN')}.`);
+            }
+
+            if (holiday === 'Yes') {
+                holidayFactor = 1.40; // +40% volume due to holiday traffic
+                checks.push("🎉 <strong>Holiday Effect:</strong> Major event identified (1.4x consumer traffic multiplier).");
+            }
+
+            // Combine factors for total expected trend
+            const compoundedTrend = seasonalityFactor * promoFactor * holidayFactor;
+
+            // 3. ARIMA Forecasting Logic (Auto-Regressive + Noise Simulation)
+            let totalForecastUnits = 0;
+            
+            for (let day = 1; day <= horizon; day++) {
+                // Introduce stochastic "Noise" (ϵt) to simulate daily variance (+/- 8%)
+                const noise = 1 + ((Math.random() * 0.16) - 0.08); 
+                
+                // Calculate daily forecasted volume
+                let dailyVolume = baseline * compoundedTrend * noise;
+                
+                // Ensure volume doesn't drop below 0
+                totalForecastUnits += Math.max(0, dailyVolume);
+            }
+
+            // 4. Final Calculations
+            totalForecastUnits = Math.round(totalForecastUnits);
+            const totalRevenue = Math.round(totalForecastUnits * effectivePrice).toLocaleString('en-IN');
+
+            // Model Evaluation Simulation
+            const simulatedMAE = (baseline * 0.05).toFixed(2); // Mean Absolute Error
+            const simulatedRMSE = (baseline * 0.07).toFixed(2); // Root Mean Squared Error
+
+            // 5. Update UI
+            const resultCard = document.getElementById('resultCard');
+            const statusText = document.getElementById('statusText');
+            const breakdownSection = document.getElementById('breakdownSection');
+            const modelEval = document.getElementById('modelEval');
+
+            resultCard.style.display = 'block';
+            statusText.innerText = `Forecast Report: ${productId} (${horizon} Days)`;
+
+            document.getElementById('forecastUnits').innerText = totalForecastUnits.toLocaleString('en-IN');
+            document.getElementById('forecastRevenue').innerText = `₹${totalRevenue}`;
+
+            // Generate Breakdown HTML
+            let breakdownHTML = "<h4>Model Components Analysis:</h4><ul>";
+            checks.forEach(check => {
+                breakdownHTML += `<li>${check}</li>`;
+            });
+            breakdownHTML += `<li>📦 <strong>Inventory Advice:</strong> Ensure minimum stock levels of ${totalForecastUnits} units to avoid stockouts over the next ${horizon} days.</li>`;
+            breakdownHTML += "</ul>";
+            breakdownSection.innerHTML = breakdownHTML;
+
+            // Output simulated ML Evaluation Metrics
+            modelEval.innerHTML = `[Model Evaluation Metrics] MAE: ${simulatedMAE} | RMSE: ${simulatedRMSE} | Regressors Active: ${(promo==='Yes'||holiday==='Yes')? 'True':'False'}`;
+        }
+    </script>
+</body>
+</html>
